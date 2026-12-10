@@ -1,11 +1,11 @@
-# AGENT.md — Panduan Pengembangan Aplikasi TradeNote (Jurnal Trading)
+# AGENT.md — Panduan Pengembangan Aplikasi TradeLog (Jurnal Trading)
 
-Dokumen ini menjadi acuan bagi AI coding assistant dan pengembang selama membangun aplikasi **TradeNote** untuk **UAS Pemrograman Mobile (SIF65005) Kelas SI 5**.
+Dokumen ini menjadi acuan bagi AI coding assistant dan pengembang selama membangun aplikasi **TradeLog** untuk **UAS Pemrograman Mobile (SIF65005) Kelas SI 5**.
 
 ---
 
 ## 1. Konteks & Ruang Lingkup Proyek
-- **Nama Aplikasi:** TradeNote (Jurnal Trading)
+- **Nama Aplikasi:** TradeLog (Jurnal Trading)
 - **Jenis Proyek:** Proyek Akhir Individu (Flutter Mobile App)
 - **Batas Pengumpulan:** 21 Desember 2026
 - **Pendekatan Fitur:**
@@ -66,7 +66,7 @@ Implementasikan fitur pengayaan berikut agar memenuhi skor maksimal rubrik fungs
 ---
 
 ## 5. Aturan Git, Commit, & Keamanan Repositori
-- **Nama Repositori:** `uas-mobile-<nim>-tradenote` (sifat repositori: **Publik**).
+- **Nama Repositori:** `-uas-mobile-701240009-tradelog` (sifat repositori: **Publik**).
 - **Kebersihan Repo:** Gunakan `.gitignore` standar Flutter. Jangan unggah folder `build/` atau file rahasia/kredensial apa pun.
 - **Pola Commit:**
   - Minimal **10 commit** yang tersebar di minimal **4 hari berbeda** (dilarang menumpuk semua perubahan dalam satu commit di hari terakhir).

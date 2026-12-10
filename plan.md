@@ -1,11 +1,11 @@
-# PLAN.md — Rencana Pengembangan Aplikasi TradeNote (Jurnal Trading)
+# PLAN.md — Rencana Pengembangan Aplikasi TradeLog (Jurnal Trading)
 
 Rencana kerja proyek individu **UAS Pemrograman Mobile (SIF65005)** Kelas **SI 5** dengan batas pengumpulan **21 Desember 2026**.
 
 ---
 
 ## 1. Identitas & Konsep Aplikasi
-- **Judul Aplikasi:** TradeNote
+- **Judul Aplikasi:** TradeLog
 - **Masalah yang Diselesaikan:** Trader pemula sering mengulang kesalahan yang sama karena hanya melihat saldo akhir tanpa mencatat alasan *entry*, manajemen risiko (*stop loss* / *take profit*), serta evaluasi hasil *profit/loss* setiap transaksi.
 - **4 Fitur Utama:**
   1. **Catat & Kelola Transaksi (CRUD):** Form input tervalidasi untuk pair/aset, posisi (*Buy/Sell*), harga *entry*, *stop loss*, *take profit*, lot, hasil *profit/loss*, tanggal, dan catatan evaluasi.
@@ -61,8 +61,8 @@ Susunan ini memenuhi syarat minimal 4 halaman terhubung sekaligus menyediakan mi
 Pengerjaan dibagi bertahap agar memenuhi minimal **10 commit** di minimal **4 hari berbeda**:
 
 ### Tahap 1: Pendaftaran Tema
-- [ ] Daftarkan tema **TradeNote (Jurnal Trading)** ke dosen (Nama, NIM, Judul, Masalah, 4 Fitur Utama).
-- [ ] Buat repositori GitHub publik: `uas-mobile-<nim>-tradenote`.
+- [ ] Daftarkan tema **TradeLog (Jurnal Trading)** ke dosen (Nama, NIM, Judul, Masalah, 4 Fitur Utama).
+- [ ] Buat repositori GitHub publik: `-uas-mobile-701240009-tradelog`.
 
 ### Tahap 2: Rancangan (Hari 1)
 - [ ] Buat proyek Flutter baru dengan Material 3 dan konfigurasi `.gitignore`.
@@ -86,15 +86,15 @@ Pengerjaan dibagi bertahap agar memenuhi minimal **10 commit** di minimal **4 ha
 ### Tahap 5: Pengujian & Build APK Release (Hari 4)
 - [ ] Jalankan skenario *black-box testing* untuk seluruh fitur dan catat hasilnya.
 - [ ] Jalankan `flutter build apk --release`.
-- [ ] Ubah nama APK menjadi `TradeNote_<NIM>_v1.0.0.apk`.
+- [ ] Ubah nama APK menjadi `TradeLog_701240009_v1.0.0.apk`.
 - [ ] Uji pasang dan jalankan APK di minimal **1 HP Android sungguhan** (catat merek, tipe, dan versi Android).
 - [ ] Unggah APK ke **GitHub Releases** dengan tag `v1.0.0`.
 - *Target commit:* minimal 2 commit (perbaikan hasil uji & update dokumentasi).
 
 ### Tahap 6: Penyusunan Laporan, Video, & Pengumpulan Akhir (Sebelum 21 Desember 2026)
 - [ ] Ambil minimal 5 screenshot layar utama dari aplikasi, simpan di folder `screenshots/`, dan lengkapi `README.md` (deskripsi, identitas, fitur, screenshot, teknologi, cara menjalankan, tautan APK & video).
-- [ ] Susun **Laporan Proyek PDF** (12–20 halaman di luar lampiran, A4, Times New Roman 12 pt, spasi 1,5, margin 3-3-3-3 cm) dengan nama `Laporan_UAS_<NIM>_TradeNote.pdf` (Bab 1–6, Daftar Pustaka, Lampiran tautan & catatan pemakaian AI).
+- [ ] Susun **Laporan Proyek PDF** (12–20 halaman di luar lampiran, A4, Times New Roman 12 pt, spasi 1,5, margin 3-3-3-3 cm) dengan nama `Laporan_UAS_701240009_TradeLog.pdf` (Bab 1–6, Daftar Pustaka, Lampiran tautan & catatan pemakaian AI).
 - [ ] Rekam **Video Penjelasan** (MP4, min. 720p, durasi 8–12 menit, wajah tampil sepanjang video tanpa masker/filter, suara sendiri tanpa AI, alur: pembukaan, konsep, demo APK, penjelasan kode, pengujian/kendala, penutup).
-- [ ] Unggah video ke YouTube (Unlisted) atau Google Drive (akses siapa saja yang memiliki link) dengan judul: `UAS Pemrograman Mobile SI 5C – TradeNote – <Nama> <NIM>`.
+- [ ] Unggah video ke YouTube (Unlisted) atau Google Drive (akses siapa saja yang memiliki link) dengan judul: `UAS Pemrograman Mobile SI 5C – TradeLog – <Nama> 701240009`.
 - [ ] Cek seluruh tautan lewat jendela **incognito** sebelum submit ke formulir pengumpulan.
 - [ ] Siapkan pemahaman kode untuk sesi **tanya jawab kode**.
