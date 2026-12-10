@@ -20,6 +20,7 @@ class TradeProvider extends ChangeNotifier {
   List<TradeEntry> _trades = [];
   TradeStatus _status = TradeStatus.loading;
   String? _errorMessage;
+  double _initialCapital = 0;
   String _searchQuery = '';
   TradeStatusFilter _statusFilter = TradeStatusFilter.all;
   TradePositionFilter _positionFilter = TradePositionFilter.all;
@@ -27,6 +28,8 @@ class TradeProvider extends ChangeNotifier {
   TradeStatus get status => _status;
   String? get errorMessage => _errorMessage;
   bool get isLoading => _status == TradeStatus.loading;
+  double get initialCapital => _initialCapital;
+  double get balance => _initialCapital + stats.totalPnl;
   List<TradeEntry> get trades => List.unmodifiable(_trades);
   String get searchQuery => _searchQuery;
   TradeStatusFilter get statusFilter => _statusFilter;
@@ -53,6 +56,25 @@ class TradeProvider extends ChangeNotifier {
 
   TradeStats get stats => TradeStats.from(_trades);
 
+  /// Saldo setelah setiap transaksi, dihitung dari modal awal secara kronologis.
+  Map<int, double> get balanceByTradeId {
+    final ordered = List<TradeEntry>.from(_trades)
+      ..sort((a, b) {
+        final dateOrder = a.tradeDate.compareTo(b.tradeDate);
+        return dateOrder != 0
+            ? dateOrder
+            : (a.id ?? 0).compareTo(b.id ?? 0);
+      });
+
+    final result = <int, double>{};
+    var running = _initialCapital;
+    for (final trade in ordered) {
+      running += trade.pnl;
+      if (trade.id != null) result[trade.id!] = running;
+    }
+    return result;
+  }
+
   Future<void> loadTrades() async {
     _status = TradeStatus.loading;
     _errorMessage = null;
@@ -60,6 +82,7 @@ class TradeProvider extends ChangeNotifier {
 
     try {
       _trades = await _db.getAllTrades();
+      _initialCapital = await _db.getInitialCapital();
       _status = _trades.isEmpty ? TradeStatus.empty : TradeStatus.loaded;
     } catch (e) {
       _errorMessage = 'Gagal memuat data trade: $e';
@@ -97,6 +120,19 @@ class TradeProvider extends ChangeNotifier {
       return true;
     } catch (e) {
       _fail('Gagal menghapus trade: $e');
+      return false;
+    }
+  }
+
+  Future<bool> setInitialCapital(double value) async {
+    if (value < 0) return false;
+    try {
+      await _db.setInitialCapital(value);
+      _initialCapital = value;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _fail('Gagal menyimpan modal awal: $e');
       return false;
     }
   }

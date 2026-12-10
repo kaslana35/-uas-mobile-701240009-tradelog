@@ -9,6 +9,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
 
   static const String tableName = 'trades';
+  static const String settingsTable = 'app_settings';
   static Database? _database;
 
   Future<Database> get database async {
@@ -23,12 +24,24 @@ class DatabaseHelper {
     final path = join(dbPath, fileName);
     return openDatabase(
       path,
-      version: 1,
-      onCreate: _createTable,
+      version: 2,
+      onCreate: _createTables,
+      onUpgrade: _upgrade,
     );
   }
 
-  Future<void> _createTable(Database db, int version) async {
+  Future<void> _upgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS $settingsTable (
+          key TEXT PRIMARY KEY,
+          value REAL NOT NULL
+        )
+      ''');
+    }
+  }
+
+  Future<void> _createTables(Database db, int version) async {
     await db.execute('''
       CREATE TABLE $tableName (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -43,6 +56,7 @@ class DatabaseHelper {
         notes TEXT NOT NULL DEFAULT ''
       )
     ''');
+    await _upgrade(db, 1, version);
   }
 
   Future<List<TradeEntry>> getAllTrades() async {
@@ -71,6 +85,26 @@ class DatabaseHelper {
   Future<int> deleteTrade(int id) async {
     final db = await database;
     return db.delete(tableName, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<double> getInitialCapital() async {
+    final db = await database;
+    final rows = await db.query(
+      settingsTable,
+      where: 'key = ?',
+      whereArgs: ['initial_capital'],
+    );
+    if (rows.isEmpty) return 0;
+    return (rows.first['value'] as num).toDouble();
+  }
+
+  Future<void> setInitialCapital(double value) async {
+    final db = await database;
+    await db.insert(
+      settingsTable,
+      {'key': 'initial_capital', 'value': value},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> close() async {
