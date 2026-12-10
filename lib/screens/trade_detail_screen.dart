@@ -65,10 +65,13 @@ class TradeDetailScreen extends StatelessWidget {
             icon: const Icon(Icons.edit),
             tooltip: 'Edit trade',
             onPressed: () async {
-              await Navigator.of(context).pushNamed(
+              final saved = await Navigator.of(context).pushNamed(
                 TradeFormScreen.routeName,
                 arguments: trade,
               );
+              if (saved == true && context.mounted) {
+                Navigator.of(context).pop();
+              }
             },
           ),
         ],
@@ -143,10 +146,13 @@ class TradeDetailScreen extends StatelessWidget {
             const SizedBox(height: 24),
             FilledButton.tonalIcon(
               onPressed: () async {
-                await Navigator.of(context).pushNamed(
+                final saved = await Navigator.of(context).pushNamed(
                   TradeFormScreen.routeName,
                   arguments: trade,
                 );
+                if (saved == true && context.mounted) {
+                  Navigator.of(context).pop();
+                }
               },
               icon: const Icon(Icons.edit),
               label: const Text('Edit Trade'),
