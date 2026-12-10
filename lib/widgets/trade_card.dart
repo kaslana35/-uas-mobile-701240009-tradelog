@@ -1,0 +1,52 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/trade_entry.dart';
+
+/// Kartu ringkas untuk satu item transaksi pada daftar riwayat.
+class TradeCard extends StatelessWidget {
+  const TradeCard({super.key, required this.trade, required this.onTap});
+
+  final TradeEntry trade;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final pnlColor = trade.isWin ? Colors.green.shade700 : Colors.red.shade700;
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: ListTile(
+        onTap: onTap,
+        leading: CircleAvatar(
+          backgroundColor: trade.isBuy ? colors.primaryContainer : colors.tertiaryContainer,
+          child: Icon(
+            trade.isBuy ? Icons.trending_up : Icons.trending_down,
+            color: trade.isBuy ? colors.onPrimaryContainer : colors.onTertiaryContainer,
+          ),
+        ),
+        title: Text(
+          trade.pair,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(
+          '${trade.position} • ${trade.formattedDate} • ${trade.lotSize} lot',
+        ),
+        trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              '${trade.pnl >= 0 ? '+' : ''}${trade.pnl.toStringAsFixed(2)}',
+              style: TextStyle(color: pnlColor, fontWeight: FontWeight.bold),
+            ),
+            Text(
+              trade.isWin ? 'Profit' : trade.isLoss ? 'Loss' : 'Break even',
+              style: TextStyle(color: pnlColor, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

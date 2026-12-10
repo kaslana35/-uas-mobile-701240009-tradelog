@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'models/trade_entry.dart';
 import 'providers/trade_provider.dart';
+import 'screens/home_screen.dart';
+import 'screens/trade_detail_screen.dart';
+import 'screens/trade_form_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,7 +19,7 @@ class TradeLogApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => TradeProvider()..loadTrades()),
+        ChangeNotifierProvider(create: (_) => TradeProvider()),
       ],
       child: MaterialApp(
         title: 'TradeLog',
@@ -24,29 +28,30 @@ class TradeLogApp extends StatelessWidget {
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F766E)),
         ),
-        home: const _BootstrapHome(),
+        home: const HomeScreen(),
+        onGenerateRoute: (settings) {
+          if (settings.name == TradeFormScreen.routeName) {
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (_) => TradeFormScreen(
+                trade: settings.arguments as TradeEntry?,
+              ),
+            );
+          }
+          if (settings.name == TradeDetailScreen.routeName) {
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (_) => TradeDetailScreen(
+                trade: settings.arguments as TradeEntry,
+              ),
+            );
+          }
+          return MaterialPageRoute(
+            settings: settings,
+            builder: (_) => const HomeScreen(),
+          );
+        },
       ),
-    );
-  }
-}
-
-class _BootstrapHome extends StatelessWidget {
-  const _BootstrapHome();
-
-  @override
-  Widget build(BuildContext context) {
-    final status = context.select<TradeProvider, TradeStatus>((p) => p.status);
-    final provider = context.read<TradeProvider>();
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('TradeLog')),
-      body: switch (status) {
-        TradeStatus.loading => const Center(child: CircularProgressIndicator()),
-        TradeStatus.error => Center(
-            child: Text(provider.errorMessage ?? 'Gagal memuat data.'),
-          ),
-        _ => const Center(child: Text('TradeLog — jurnal trading')),
-      },
     );
   }
 }

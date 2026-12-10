@@ -18,7 +18,7 @@ class TradeProvider extends ChangeNotifier {
   final DatabaseHelper _db;
 
   List<TradeEntry> _trades = [];
-  TradeStatus _status = TradeStatus.initial;
+  TradeStatus _status = TradeStatus.loading;
   String? _errorMessage;
   String _searchQuery = '';
   TradeStatusFilter _statusFilter = TradeStatusFilter.all;
