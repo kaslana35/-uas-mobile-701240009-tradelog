@@ -276,6 +276,7 @@ class _TradeFormScreenState extends State<TradeFormScreen> {
               ),
               const SizedBox(height: 24),
               FilledButton.icon(
+                key: const Key('save-trade-button'),
                 onPressed: _save,
                 icon: const Icon(Icons.save),
                 label: Text(widget.isEdit ? 'Perbarui Trade' : 'Simpan Trade'),
