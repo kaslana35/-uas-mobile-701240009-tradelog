@@ -6,59 +6,75 @@ import '../utils/trade_stats.dart';
 import '../widgets/performance_chart.dart';
 
 /// Ringkasan performa: total transaksi, win rate, total PnL, dan grafik.
-class SummaryScreen extends StatefulWidget {
+class SummaryScreen extends StatelessWidget {
   const SummaryScreen({super.key});
-
-  static const String routeName = '/summary';
-
-  @override
-  State<SummaryScreen> createState() => _SummaryScreenState();
-}
-
-class _SummaryScreenState extends State<SummaryScreen> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<TradeProvider>().loadTrades();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Ringkasan Performa')),
-      body: Consumer<TradeProvider>(
-        builder: (context, provider, _) {
-          return switch (provider.status) {
-            TradeStatus.loading => const Center(
-                child: CircularProgressIndicator(),
-              ),
-            TradeStatus.error => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.error_outline, size: 64, color: Colors.red),
-                      const SizedBox(height: 16),
-                      Text(
-                        provider.errorMessage ?? 'Terjadi kesalahan.',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton.icon(
-                        onPressed: provider.loadTrades,
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Coba lagi'),
-                      ),
-                    ],
-                  ),
+    return Consumer<TradeProvider>(
+      builder: (context, provider, _) {
+        return switch (provider.status) {
+          TradeStatus.loading => const Center(
+              child: CircularProgressIndicator(),
+            ),
+          TradeStatus.error => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                    const SizedBox(height: 16),
+                    Text(
+                      provider.errorMessage ?? 'Terjadi kesalahan.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: provider.loadTrades,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Coba lagi'),
+                    ),
+                  ],
                 ),
               ),
-            _ => _SummaryContent(stats: provider.stats),
-          };
-        },
+            ),
+          TradeStatus.empty => const _EmptySummary(),
+          _ => _SummaryContent(stats: provider.stats),
+        };
+      },
+    );
+  }
+}
+
+class _EmptySummary extends StatelessWidget {
+  const _EmptySummary();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.insights_outlined,
+              size: 64,
+              color: Theme.of(context).colorScheme.outline,
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Belum ada transaksi',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Catat trade di tab Beranda untuk melihat ringkasan performa.',
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -72,7 +88,8 @@ class _SummaryContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final pnlColor = stats.totalPnl >= 0 ? Colors.green.shade700 : Colors.red.shade700;
+    final pnlColor =
+        stats.totalPnl >= 0 ? Colors.green.shade700 : Colors.red.shade700;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),

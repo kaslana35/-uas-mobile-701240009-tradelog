@@ -3,8 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'models/trade_entry.dart';
 import 'providers/trade_provider.dart';
-import 'screens/home_screen.dart';
-import 'screens/summary_screen.dart';
+import 'screens/main_shell.dart';
 import 'screens/trade_detail_screen.dart';
 import 'screens/trade_form_screen.dart';
 
@@ -29,7 +28,7 @@ class TradeLogApp extends StatelessWidget {
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F766E)),
         ),
-        home: const HomeScreen(),
+        home: const MainShell(),
         onGenerateRoute: (settings) {
           if (settings.name == TradeFormScreen.routeName) {
             return MaterialPageRoute(
@@ -47,15 +46,9 @@ class TradeLogApp extends StatelessWidget {
               ),
             );
           }
-          if (settings.name == SummaryScreen.routeName) {
-            return MaterialPageRoute(
-              settings: settings,
-              builder: (_) => const SummaryScreen(),
-            );
-          }
           return MaterialPageRoute(
             settings: settings,
-            builder: (_) => const HomeScreen(),
+            builder: (_) => const MainShell(),
           );
         },
       ),
