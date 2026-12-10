@@ -40,6 +40,8 @@ class SummaryScreen extends StatelessWidget {
               ),
             ),
           TradeStatus.empty => _EmptySummary(
+              initialCapital: provider.initialCapital,
+              balance: provider.balance,
               onEditCapital: () => _showCapitalDialog(context, provider),
             ),
           _ => _SummaryContent(
@@ -66,7 +68,7 @@ class SummaryScreen extends StatelessWidget {
         title: const Text('Modal Awal'),
         content: TextField(
           controller: controller,
-          autofocus: true,
+          autofocus: false,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: const InputDecoration(
             labelText: 'Nominal modal awal',
@@ -110,8 +112,14 @@ class SummaryScreen extends StatelessWidget {
 }
 
 class _EmptySummary extends StatelessWidget {
-  const _EmptySummary({required this.onEditCapital});
+  const _EmptySummary({
+    required this.initialCapital,
+    required this.balance,
+    required this.onEditCapital,
+  });
 
+  final double initialCapital;
+  final double balance;
   final VoidCallback onEditCapital;
 
   @override
@@ -123,13 +131,18 @@ class _EmptySummary extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.insights_outlined,
+              Icons.bar_chart_rounded,
               size: 64,
               color: Theme.of(context).colorScheme.outline,
             ),
             const SizedBox(height: 16),
             const Text(
               'Belum ada transaksi',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Modal awal ${initialCapital.toStringAsFixed(2)} • Saldo ${balance.toStringAsFixed(2)}',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
