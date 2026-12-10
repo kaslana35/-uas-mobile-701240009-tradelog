@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/trade_provider.dart';
+import '../screens/summary_screen.dart';
 import '../screens/trade_detail_screen.dart';
 import '../screens/trade_form_screen.dart';
 import '../widgets/trade_card.dart';
@@ -38,6 +39,15 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('TradeLog'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.bar_chart),
+            tooltip: 'Ringkasan performa',
+            onPressed: () async {
+              await Navigator.of(context).pushNamed(SummaryScreen.routeName);
+            },
+          ),
+        ],
       ),
       body: Column(
         children: [

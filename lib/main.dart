@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'models/trade_entry.dart';
 import 'providers/trade_provider.dart';
 import 'screens/home_screen.dart';
+import 'screens/summary_screen.dart';
 import 'screens/trade_detail_screen.dart';
 import 'screens/trade_form_screen.dart';
 
@@ -44,6 +45,12 @@ class TradeLogApp extends StatelessWidget {
               builder: (_) => TradeDetailScreen(
                 trade: settings.arguments as TradeEntry,
               ),
+            );
+          }
+          if (settings.name == SummaryScreen.routeName) {
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (_) => const SummaryScreen(),
             );
           }
           return MaterialPageRoute(
