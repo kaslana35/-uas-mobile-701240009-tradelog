@@ -107,6 +107,11 @@ class TradeDetailScreen extends StatelessWidget {
                       trade.isWin ? 'Profit' : trade.isLoss ? 'Loss' : 'Break even',
                       style: TextStyle(color: pnlColor),
                     ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Hasil: ${trade.resultLabel}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),
@@ -128,6 +133,7 @@ class TradeDetailScreen extends StatelessWidget {
             ),
             _InfoRow(label: 'Lot Size', value: trade.lotSize.toString()),
             _InfoRow(label: 'Tanggal', value: trade.formattedDate),
+            _InfoRow(label: 'Hasil Trade', value: trade.resultLabel),
             if (balance != null)
               _InfoRow(
                 label: 'Saldo Setelah Trade',

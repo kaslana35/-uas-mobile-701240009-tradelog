@@ -11,6 +11,9 @@ class TradeEntry {
   final String tradeDate;
   final String notes;
 
+  /// Hasil trade: 'TP', 'SL', 'BE', atau '' (manual/tidak ditandai).
+  final String result;
+
   const TradeEntry({
     this.id,
     required this.pair,
@@ -22,11 +25,31 @@ class TradeEntry {
     required this.pnl,
     required this.tradeDate,
     this.notes = '',
+    this.result = '',
   });
 
   bool get isWin => pnl > 0;
   bool get isLoss => pnl < 0;
   bool get isBuy => position == 'Buy';
+  bool get isTp => result == 'TP';
+  bool get isSl => result == 'SL';
+  bool get isBe => result == 'BE' || (result.isEmpty && pnl == 0);
+
+  /// Label hasil yang ramah untuk ditampilkan.
+  String get resultLabel => switch (result) {
+        'TP' => 'Take Profit',
+        'SL' => 'Stop Loss',
+        'BE' => 'Break Even',
+        _ => 'Manual',
+      };
+
+  /// Label singkat untuk chip/badge.
+  String get resultShortLabel => switch (result) {
+        'TP' => 'TP',
+        'SL' => 'SL',
+        'BE' => 'BE',
+        _ => 'Manual',
+      };
 
   DateTime get dateTime => DateTime.parse(tradeDate);
 
@@ -49,6 +72,7 @@ class TradeEntry {
       pnl: (map['pnl'] as num).toDouble(),
       tradeDate: map['trade_date'] as String,
       notes: (map['notes'] as String?) ?? '',
+      result: (map['result'] as String?) ?? '',
     );
   }
 
@@ -64,6 +88,7 @@ class TradeEntry {
       'pnl': pnl,
       'trade_date': tradeDate,
       'notes': notes,
+      'result': result,
     };
   }
 
@@ -78,6 +103,7 @@ class TradeEntry {
     double? pnl,
     String? tradeDate,
     String? notes,
+    String? result,
   }) {
     return TradeEntry(
       id: id ?? this.id,
@@ -90,6 +116,7 @@ class TradeEntry {
       pnl: pnl ?? this.pnl,
       tradeDate: tradeDate ?? this.tradeDate,
       notes: notes ?? this.notes,
+      result: result ?? this.result,
     );
   }
 }

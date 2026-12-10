@@ -2,14 +2,13 @@ import 'package:flutter/foundation.dart';
 
 import '../models/trade_entry.dart';
 import '../services/database_helper.dart';
+import '../utils/trade_filter.dart';
 import '../utils/trade_stats.dart';
+
+export '../utils/trade_filter.dart';
 
 /// Status pengambilan/pengolahan data pada [TradeProvider].
 enum TradeStatus { initial, loading, loaded, empty, error }
-
-enum TradeStatusFilter { all, profit, loss }
-
-enum TradePositionFilter { all, buy, sell }
 
 /// Mengelola state jurnal trade yang dipakai bersama oleh beberapa layar.
 class TradeProvider extends ChangeNotifier {
@@ -24,6 +23,7 @@ class TradeProvider extends ChangeNotifier {
   String _searchQuery = '';
   TradeStatusFilter _statusFilter = TradeStatusFilter.all;
   TradePositionFilter _positionFilter = TradePositionFilter.all;
+  TradeResultFilter _resultFilter = TradeResultFilter.all;
 
   TradeStatus get status => _status;
   String? get errorMessage => _errorMessage;
@@ -34,25 +34,21 @@ class TradeProvider extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   TradeStatusFilter get statusFilter => _statusFilter;
   TradePositionFilter get positionFilter => _positionFilter;
+  TradeResultFilter get resultFilter => _resultFilter;
 
-  List<TradeEntry> get filteredTrades {
-    final query = _searchQuery.trim().toLowerCase();
-    return _trades.where((trade) {
-      final matchQuery =
-          query.isEmpty || trade.pair.toLowerCase().contains(query);
-      final matchStatus = switch (_statusFilter) {
-        TradeStatusFilter.all => true,
-        TradeStatusFilter.profit => trade.isWin,
-        TradeStatusFilter.loss => trade.isLoss,
-      };
-      final matchPosition = switch (_positionFilter) {
-        TradePositionFilter.all => true,
-        TradePositionFilter.buy => trade.isBuy,
-        TradePositionFilter.sell => !trade.isBuy,
-      };
-      return matchQuery && matchStatus && matchPosition;
-    }).toList();
-  }
+  bool get hasActiveFilters =>
+      _searchQuery.trim().isNotEmpty ||
+      _statusFilter != TradeStatusFilter.all ||
+      _positionFilter != TradePositionFilter.all ||
+      _resultFilter != TradeResultFilter.all;
+
+  List<TradeEntry> get filteredTrades => TradeFilter.apply(
+        _trades,
+        query: _searchQuery,
+        status: _statusFilter,
+        position: _positionFilter,
+        result: _resultFilter,
+      );
 
   TradeStats get stats => TradeStats.from(_trades);
 
@@ -157,10 +153,19 @@ class TradeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setResultFilter(TradeResultFilter filter) {
+    _resultFilter =
+        (_resultFilter == filter && filter != TradeResultFilter.all)
+            ? TradeResultFilter.all
+            : filter;
+    notifyListeners();
+  }
+
   void clearFilters() {
     _searchQuery = '';
     _statusFilter = TradeStatusFilter.all;
     _positionFilter = TradePositionFilter.all;
+    _resultFilter = TradeResultFilter.all;
     notifyListeners();
   }
 

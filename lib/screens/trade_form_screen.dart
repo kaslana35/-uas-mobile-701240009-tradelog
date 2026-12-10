@@ -30,6 +30,7 @@ class _TradeFormScreenState extends State<TradeFormScreen> {
   final _dateController = TextEditingController();
 
   late String _position;
+  late String _result;
   late DateTime _tradeDate;
 
   @override
@@ -38,6 +39,7 @@ class _TradeFormScreenState extends State<TradeFormScreen> {
     final trade = widget.trade;
     if (trade == null) {
       _position = 'Buy';
+      _result = '';
       _tradeDate = DateTime.now();
     } else {
       _pairController.text = trade.pair;
@@ -48,6 +50,7 @@ class _TradeFormScreenState extends State<TradeFormScreen> {
       _pnlController.text = _formatNumber(trade.pnl);
       _notesController.text = trade.notes;
       _position = trade.position;
+      _result = trade.result;
       _tradeDate = trade.dateTime;
     }
     _dateController.text = _formatDateLabel(_tradeDate);
@@ -135,6 +138,7 @@ class _TradeFormScreenState extends State<TradeFormScreen> {
       pnl: _parse(_pnlController.text),
       tradeDate: _tradeDate.toIso8601String(),
       notes: _notesController.text.trim(),
+      result: _result,
     );
 
     final provider = context.read<TradeProvider>();
@@ -248,6 +252,24 @@ class _TradeFormScreenState extends State<TradeFormScreen> {
                   'Profit / loss',
                   allowNegative: true,
                 ),
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                initialValue: _result,
+                decoration: const InputDecoration(
+                  labelText: 'Hasil Trade',
+                  border: OutlineInputBorder(),
+                ),
+                items: const [
+                  DropdownMenuItem(value: '', child: Text('Manual / Belum ditandai')),
+                  DropdownMenuItem(value: 'TP', child: Text('TP (Take Profit)')),
+                  DropdownMenuItem(value: 'SL', child: Text('SL (Stop Loss)')),
+                  DropdownMenuItem(value: 'BE', child: Text('BE (Break Even)')),
+                ],
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() => _result = value);
+                },
               ),
               const SizedBox(height: 16),
               TextFormField(

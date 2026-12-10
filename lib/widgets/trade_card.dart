@@ -18,7 +18,14 @@ class TradeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final pnlColor = trade.isWin ? Colors.green.shade700 : Colors.red.shade700;
+    final pnlColor = trade.isWin
+        ? Colors.green.shade700
+        : trade.isLoss
+            ? Colors.red.shade700
+            : Colors.grey.shade700;
+    final statusLabel = trade.result.isEmpty
+        ? (trade.isWin ? 'Profit' : trade.isLoss ? 'Loss' : 'Break even')
+        : trade.resultShortLabel;
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -47,7 +54,7 @@ class TradeCard extends StatelessWidget {
               style: TextStyle(color: pnlColor, fontWeight: FontWeight.bold),
             ),
             Text(
-              trade.isWin ? 'Profit' : trade.isLoss ? 'Loss' : 'Break even',
+              statusLabel,
               style: TextStyle(color: pnlColor, fontSize: 12),
             ),
             if (balance != null)

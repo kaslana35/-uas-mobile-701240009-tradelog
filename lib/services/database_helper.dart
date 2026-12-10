@@ -24,7 +24,7 @@ class DatabaseHelper {
     final path = join(dbPath, fileName);
     return openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _createTables,
       onUpgrade: _upgrade,
     );
@@ -38,6 +38,11 @@ class DatabaseHelper {
           value REAL NOT NULL
         )
       ''');
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        "ALTER TABLE $tableName ADD COLUMN result TEXT NOT NULL DEFAULT ''",
+      );
     }
   }
 
@@ -53,10 +58,16 @@ class DatabaseHelper {
         lot_size REAL NOT NULL,
         pnl REAL NOT NULL,
         trade_date TEXT NOT NULL,
-        notes TEXT NOT NULL DEFAULT ''
+        notes TEXT NOT NULL DEFAULT '',
+        result TEXT NOT NULL DEFAULT ''
       )
     ''');
-    await _upgrade(db, 1, version);
+    await db.execute('''
+      CREATE TABLE $settingsTable (
+        key TEXT PRIMARY KEY,
+        value REAL NOT NULL
+      )
+    ''');
   }
 
   Future<List<TradeEntry>> getAllTrades() async {

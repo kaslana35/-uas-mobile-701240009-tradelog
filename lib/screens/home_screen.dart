@@ -22,12 +22,17 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  void _clearAllFilters() {
+    _searchController.clear();
+    context.read<TradeProvider>().clearFilters();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         _SearchField(controller: _searchController),
-        const _FilterBar(),
+        _FilterBar(onClearAll: _clearAllFilters),
         Expanded(
           child: Consumer<TradeProvider>(
             builder: (context, provider, _) {
@@ -40,7 +45,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     onRetry: provider.loadTrades,
                   ),
                 TradeStatus.empty => const _EmptyView(),
-                _ => _TradeList(provider: provider),
+                _ => _TradeList(
+                    provider: provider,
+                    onReset: _clearAllFilters,
+                  ),
               };
             },
           ),
@@ -86,14 +94,15 @@ class _SearchField extends StatelessWidget {
 }
 
 class _FilterBar extends StatelessWidget {
-  const _FilterBar();
+  const _FilterBar({required this.onClearAll});
+
+  final VoidCallback onClearAll;
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TradeProvider>();
 
-    final isAll = provider.statusFilter == TradeStatusFilter.all &&
-        provider.positionFilter == TradePositionFilter.all;
+    final isAll = !provider.hasActiveFilters;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -106,13 +115,10 @@ class _FilterBar extends StatelessWidget {
               child: ChoiceChip(
                 label: const Text('Semua'),
                 selected: isAll,
-                onSelected: (_) {
-                  provider.setStatusFilter(TradeStatusFilter.all);
-                  provider.setPositionFilter(TradePositionFilter.all);
-                },
+                onSelected: (_) => onClearAll(),
               ),
             ),
-            const VerticalDivider(width: 16),
+            const SizedBox(width: 4),
             _FilterChip(
               label: 'Profit',
               selected: provider.statusFilter == TradeStatusFilter.profit,
@@ -122,9 +128,10 @@ class _FilterBar extends StatelessWidget {
             _FilterChip(
               label: 'Loss',
               selected: provider.statusFilter == TradeStatusFilter.loss,
-              onSelected: () => provider.setStatusFilter(TradeStatusFilter.loss),
+              onSelected: () =>
+                  provider.setStatusFilter(TradeStatusFilter.loss),
             ),
-            const VerticalDivider(width: 16),
+            const SizedBox(width: 4),
             _FilterChip(
               label: 'Buy',
               selected: provider.positionFilter == TradePositionFilter.buy,
@@ -136,6 +143,25 @@ class _FilterBar extends StatelessWidget {
               selected: provider.positionFilter == TradePositionFilter.sell,
               onSelected: () =>
                   provider.setPositionFilter(TradePositionFilter.sell),
+            ),
+            const SizedBox(width: 4),
+            _FilterChip(
+              label: 'TP',
+              selected: provider.resultFilter == TradeResultFilter.tp,
+              onSelected: () =>
+                  provider.setResultFilter(TradeResultFilter.tp),
+            ),
+            _FilterChip(
+              label: 'SL',
+              selected: provider.resultFilter == TradeResultFilter.sl,
+              onSelected: () =>
+                  provider.setResultFilter(TradeResultFilter.sl),
+            ),
+            _FilterChip(
+              label: 'BE',
+              selected: provider.resultFilter == TradeResultFilter.be,
+              onSelected: () =>
+                  provider.setResultFilter(TradeResultFilter.be),
             ),
           ],
         ),
@@ -169,22 +195,36 @@ class _FilterChip extends StatelessWidget {
 }
 
 class _TradeList extends StatelessWidget {
-  const _TradeList({required this.provider});
+  const _TradeList({required this.provider, required this.onReset});
 
   final TradeProvider provider;
+  final VoidCallback onReset;
 
   @override
   Widget build(BuildContext context) {
     final trades = provider.filteredTrades;
     if (trades.isEmpty) {
-      return const _EmptyView(message: 'Tidak ada trade yang cocok.');
+      return _EmptyView(
+        message: 'Tidak ada trade yang cocok dengan filter.',
+        actionLabel: provider.hasActiveFilters ? 'Reset filter' : null,
+        onAction: provider.hasActiveFilters ? onReset : null,
+      );
     }
 
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: 16),
-      itemCount: trades.length,
+      itemCount: trades.length + 1,
       itemBuilder: (context, index) {
-        final trade = trades[index];
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              '${trades.length} trade ditampilkan',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          );
+        }
+        final trade = trades[index - 1];
         return TradeCard(
           trade: trade,
           balance: provider.balanceByTradeId[trade.id],
@@ -201,9 +241,15 @@ class _TradeList extends StatelessWidget {
 }
 
 class _EmptyView extends StatelessWidget {
-  const _EmptyView({this.message = 'Belum ada transaksi tercatat.'});
+  const _EmptyView({
+    this.message = 'Belum ada transaksi tercatat.',
+    this.actionLabel,
+    this.onAction,
+  });
 
   final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -221,10 +267,17 @@ class _EmptyView extends StatelessWidget {
             const SizedBox(height: 16),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            const Text(
-              'Tekan tombol + untuk mencatat trade pertama.',
-              textAlign: TextAlign.center,
-            ),
+            if (actionLabel != null && onAction != null)
+              TextButton.icon(
+                onPressed: onAction,
+                icon: const Icon(Icons.filter_alt_off),
+                label: Text(actionLabel!),
+              )
+            else
+              const Text(
+                'Tekan tombol + untuk mencatat trade pertama.',
+                textAlign: TextAlign.center,
+              ),
           ],
         ),
       ),
