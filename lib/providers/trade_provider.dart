@@ -107,12 +107,17 @@ class TradeProvider extends ChangeNotifier {
   }
 
   void setStatusFilter(TradeStatusFilter filter) {
-    _statusFilter = filter;
+    _statusFilter = (_statusFilter == filter && filter != TradeStatusFilter.all)
+        ? TradeStatusFilter.all
+        : filter;
     notifyListeners();
   }
 
   void setPositionFilter(TradePositionFilter filter) {
-    _positionFilter = filter;
+    _positionFilter =
+        (_positionFilter == filter && filter != TradePositionFilter.all)
+            ? TradePositionFilter.all
+            : filter;
     notifyListeners();
   }
 

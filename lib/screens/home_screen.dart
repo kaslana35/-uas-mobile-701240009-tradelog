@@ -92,48 +92,80 @@ class _FilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<TradeProvider>();
 
+    final isAll = provider.statusFilter == TradeStatusFilter.all &&
+        provider.positionFilter == TradePositionFilter.all;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            for (final filter in TradeStatusFilter.values)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text(_statusFilterLabel(filter)),
-                  selected: provider.statusFilter == filter,
-                  onSelected: (_) => provider.setStatusFilter(filter),
-                ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: const Text('Semua'),
+                selected: isAll,
+                onSelected: (_) {
+                  provider.setStatusFilter(TradeStatusFilter.all);
+                  provider.setPositionFilter(TradePositionFilter.all);
+                },
               ),
+            ),
             const VerticalDivider(width: 16),
-            for (final filter in TradePositionFilter.values)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text(_positionFilterLabel(filter)),
-                  selected: provider.positionFilter == filter,
-                  onSelected: (_) => provider.setPositionFilter(filter),
-                ),
-              ),
+            _FilterChip(
+              label: 'Profit',
+              selected: provider.statusFilter == TradeStatusFilter.profit,
+              onSelected: () =>
+                  provider.setStatusFilter(TradeStatusFilter.profit),
+            ),
+            _FilterChip(
+              label: 'Loss',
+              selected: provider.statusFilter == TradeStatusFilter.loss,
+              onSelected: () => provider.setStatusFilter(TradeStatusFilter.loss),
+            ),
+            const VerticalDivider(width: 16),
+            _FilterChip(
+              label: 'Buy',
+              selected: provider.positionFilter == TradePositionFilter.buy,
+              onSelected: () =>
+                  provider.setPositionFilter(TradePositionFilter.buy),
+            ),
+            _FilterChip(
+              label: 'Sell',
+              selected: provider.positionFilter == TradePositionFilter.sell,
+              onSelected: () =>
+                  provider.setPositionFilter(TradePositionFilter.sell),
+            ),
           ],
         ),
       ),
     );
   }
+}
 
-  String _statusFilterLabel(TradeStatusFilter filter) => switch (filter) {
-        TradeStatusFilter.all => 'Semua',
-        TradeStatusFilter.profit => 'Profit',
-        TradeStatusFilter.loss => 'Loss',
-      };
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
 
-  String _positionFilterLabel(TradePositionFilter filter) => switch (filter) {
-        TradePositionFilter.all => 'Semua posisi',
-        TradePositionFilter.buy => 'Buy',
-        TradePositionFilter.sell => 'Sell',
-      };
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => onSelected(),
+      ),
+    );
+  }
 }
 
 class _TradeList extends StatelessWidget {
