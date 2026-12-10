@@ -14,10 +14,10 @@ class PerformanceChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final max = wins > losses ? wins : losses;
-    final maxHeight = 160.0;
+    const maxBarHeight = 128.0;
 
     double barHeight(int value) =>
-        max == 0 ? 2 : (value / max) * maxHeight;
+        max == 0 ? 2 : (value / max) * maxBarHeight;
 
     return Card(
       child: Padding(
@@ -30,11 +30,12 @@ class PerformanceChart extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 24),
+            const SizedBox(height: 4),
             SizedBox(
-              height: maxHeight,
+              height: 180,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _Bar(
                     label: 'Win',
@@ -74,16 +75,22 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
+      mainAxisSize: MainAxisSize.max,
       children: [
         Text('$value', style: const TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
-        Container(
-          width: 56,
-          height: height,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+        Expanded(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              width: 56,
+              height: height,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(8)),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 8),
