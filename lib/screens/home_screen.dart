@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/trade_provider.dart';
-import '../screens/trade_form_screen.dart';
 import '../screens/trade_detail_screen.dart';
+import '../screens/trade_form_screen.dart';
 import '../widgets/trade_card.dart';
 
-/// Beranda: daftar riwayat transaksi dengan state loading/empty/error.
+/// Beranda: daftar riwayat transaksi, pencarian, filter, dan state handling.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -17,6 +17,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final _searchController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -26,25 +28,39 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('TradeLog'),
       ),
-      body: Consumer<TradeProvider>(
-        builder: (context, provider, _) {
-          return switch (provider.status) {
-            TradeStatus.loading => const Center(
-                child: CircularProgressIndicator(),
-              ),
-            TradeStatus.error => _ErrorView(
-                message: provider.errorMessage ?? 'Terjadi kesalahan.',
-                onRetry: provider.loadTrades,
-              ),
-            TradeStatus.empty => const _EmptyView(),
-            _ => _TradeList(provider: provider),
-          };
-        },
+      body: Column(
+        children: [
+          _SearchField(controller: _searchController),
+          const _FilterBar(),
+          Expanded(
+            child: Consumer<TradeProvider>(
+              builder: (context, provider, _) {
+                return switch (provider.status) {
+                  TradeStatus.loading => const Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  TradeStatus.error => _ErrorView(
+                      message: provider.errorMessage ?? 'Terjadi kesalahan.',
+                      onRetry: provider.loadTrades,
+                    ),
+                  TradeStatus.empty => const _EmptyView(),
+                  _ => _TradeList(provider: provider),
+                };
+              },
+            ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
@@ -55,6 +71,92 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          hintText: 'Cari pair, misal XAUUSD',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, _) {
+              if (value.text.isEmpty) return const SizedBox.shrink();
+              return IconButton(
+                icon: const Icon(Icons.clear),
+                onPressed: () {
+                  controller.clear();
+                  context.read<TradeProvider>().setSearch('');
+                },
+              );
+            },
+          ),
+          border: const OutlineInputBorder(),
+        ),
+        onChanged: (value) => context.read<TradeProvider>().setSearch(value),
+      ),
+    );
+  }
+}
+
+class _FilterBar extends StatelessWidget {
+  const _FilterBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<TradeProvider>();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final filter in TradeStatusFilter.values)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(_statusFilterLabel(filter)),
+                  selected: provider.statusFilter == filter,
+                  onSelected: (_) => provider.setStatusFilter(filter),
+                ),
+              ),
+            const VerticalDivider(width: 16),
+            for (final filter in TradePositionFilter.values)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(_positionFilterLabel(filter)),
+                  selected: provider.positionFilter == filter,
+                  onSelected: (_) => provider.setPositionFilter(filter),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _statusFilterLabel(TradeStatusFilter filter) => switch (filter) {
+        TradeStatusFilter.all => 'Semua',
+        TradeStatusFilter.profit => 'Profit',
+        TradeStatusFilter.loss => 'Loss',
+      };
+
+  String _positionFilterLabel(TradePositionFilter filter) => switch (filter) {
+        TradePositionFilter.all => 'Semua posisi',
+        TradePositionFilter.buy => 'Buy',
+        TradePositionFilter.sell => 'Sell',
+      };
 }
 
 class _TradeList extends StatelessWidget {
