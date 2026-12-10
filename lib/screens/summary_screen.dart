@@ -39,16 +39,80 @@ class SummaryScreen extends StatelessWidget {
                 ),
               ),
             ),
-          TradeStatus.empty => const _EmptySummary(),
-          _ => _SummaryContent(stats: provider.stats),
+          TradeStatus.empty => _EmptySummary(
+              onEditCapital: () => _showCapitalDialog(context, provider),
+            ),
+          _ => _SummaryContent(
+              stats: provider.stats,
+              initialCapital: provider.initialCapital,
+              balance: provider.balance,
+              onEditCapital: () => _showCapitalDialog(context, provider),
+            ),
         };
       },
+    );
+  }
+
+  Future<void> _showCapitalDialog(
+    BuildContext context,
+    TradeProvider provider,
+  ) async {
+    final controller = TextEditingController(
+      text: provider.initialCapital.toStringAsFixed(2),
+    );
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Modal Awal'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+            labelText: 'Nominal modal awal',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+
+    if (saved != true || !context.mounted) return;
+    final value = double.tryParse(controller.text.replaceAll(',', '.'));
+    if (value == null || value < 0) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Modal awal harus angka non-negatif.')),
+        );
+      }
+      return;
+    }
+
+    final success = await provider.setInitialCapital(value);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(success
+            ? 'Modal awal disimpan.'
+            : (provider.errorMessage ?? 'Gagal menyimpan modal awal.')),
+      ),
     );
   }
 }
 
 class _EmptySummary extends StatelessWidget {
-  const _EmptySummary();
+  const _EmptySummary({required this.onEditCapital});
+
+  final VoidCallback onEditCapital;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +137,12 @@ class _EmptySummary extends StatelessWidget {
               'Catat trade di tab Beranda untuk melihat ringkasan performa.',
               textAlign: TextAlign.center,
             ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: onEditCapital,
+              icon: const Icon(Icons.savings_outlined),
+              label: const Text('Atur Modal Awal'),
+            ),
           ],
         ),
       ),
@@ -81,9 +151,17 @@ class _EmptySummary extends StatelessWidget {
 }
 
 class _SummaryContent extends StatelessWidget {
-  const _SummaryContent({required this.stats});
+  const _SummaryContent({
+    required this.stats,
+    required this.initialCapital,
+    required this.balance,
+    required this.onEditCapital,
+  });
 
   final TradeStats stats;
+  final double initialCapital;
+  final double balance;
+  final VoidCallback onEditCapital;
 
   @override
   Widget build(BuildContext context) {
@@ -123,6 +201,26 @@ class _SummaryContent extends StatelessWidget {
             value: '${stats.totalPnl >= 0 ? '+' : ''}${stats.totalPnl.toStringAsFixed(2)}',
             icon: Icons.account_balance_wallet,
             color: pnlColor,
+          ),
+          const SizedBox(height: 8),
+          _StatCard(
+            label: 'Saldo Akhir',
+            value: '${balance >= 0 ? '+' : ''}${balance.toStringAsFixed(2)}',
+            icon: Icons.account_balance,
+            color: balance >= 0 ? Colors.green.shade700 : Colors.red.shade700,
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.savings_outlined),
+              title: const Text('Modal Awal'),
+              subtitle: Text(initialCapital.toStringAsFixed(2)),
+              trailing: IconButton(
+                icon: const Icon(Icons.edit),
+                tooltip: 'Ubah modal awal',
+                onPressed: onEditCapital,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           PerformanceChart(wins: stats.wins, losses: stats.losses),

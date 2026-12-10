@@ -38,4 +38,7 @@ class TradeStats {
       totalTrades == 0 ? 0 : (wins / totalTrades) * 100;
 
   int get breakEven => totalTrades - wins - losses;
+
+  /// Saldo akhir = modal awal + akumulasi profit/loss.
+  double balanceWith(double initialCapital) => initialCapital + totalPnl;
 }

@@ -187,6 +187,7 @@ class _TradeList extends StatelessWidget {
         final trade = trades[index];
         return TradeCard(
           trade: trade,
+          balance: provider.balanceByTradeId[trade.id],
           onTap: () async {
             await Navigator.of(context).pushNamed(
               TradeDetailScreen.routeName,

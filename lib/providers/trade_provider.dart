@@ -29,7 +29,7 @@ class TradeProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isLoading => _status == TradeStatus.loading;
   double get initialCapital => _initialCapital;
-  double get balance => _initialCapital + stats.totalPnl;
+  double get balance => stats.balanceWith(_initialCapital);
   List<TradeEntry> get trades => List.unmodifiable(_trades);
   String get searchQuery => _searchQuery;
   TradeStatusFilter get statusFilter => _statusFilter;

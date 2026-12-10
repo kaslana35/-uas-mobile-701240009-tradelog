@@ -4,10 +4,16 @@ import '../models/trade_entry.dart';
 
 /// Kartu ringkas untuk satu item transaksi pada daftar riwayat.
 class TradeCard extends StatelessWidget {
-  const TradeCard({super.key, required this.trade, required this.onTap});
+  const TradeCard({
+    super.key,
+    required this.trade,
+    required this.onTap,
+    this.balance,
+  });
 
   final TradeEntry trade;
   final VoidCallback onTap;
+  final double? balance;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +50,11 @@ class TradeCard extends StatelessWidget {
               trade.isWin ? 'Profit' : trade.isLoss ? 'Loss' : 'Break even',
               style: TextStyle(color: pnlColor, fontSize: 12),
             ),
+            if (balance != null)
+              Text(
+                'Saldo ${balance!.toStringAsFixed(2)}',
+                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              ),
           ],
         ),
       ),

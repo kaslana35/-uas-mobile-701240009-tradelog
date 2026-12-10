@@ -31,6 +31,12 @@ void main() {
       expect(stats.totalPnl, closeTo(85.0, 0.001));
     });
 
+    test('saldo akhir = modal awal + total PnL', () {
+      final stats = TradeStats.from([_trade(100), _trade(-40)]);
+
+      expect(stats.balanceWith(1000), closeTo(1060.0, 0.001));
+    });
+
     test('win rate nol dan total PnL nol untuk daftar kosong', () {
       final stats = TradeStats.from(const []);
 

@@ -54,8 +54,10 @@ class TradeDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<TradeProvider>();
     final colors = Theme.of(context).colorScheme;
     final pnlColor = trade.isWin ? Colors.green.shade700 : Colors.red.shade700;
+    final balance = provider.balanceByTradeId[trade.id];
 
     return Scaffold(
       appBar: AppBar(
@@ -126,6 +128,11 @@ class TradeDetailScreen extends StatelessWidget {
             ),
             _InfoRow(label: 'Lot Size', value: trade.lotSize.toString()),
             _InfoRow(label: 'Tanggal', value: trade.formattedDate),
+            if (balance != null)
+              _InfoRow(
+                label: 'Saldo Setelah Trade',
+                value: balance.toStringAsFixed(2),
+              ),
             const SizedBox(height: 16),
             Text(
               'Catatan Evaluasi',
